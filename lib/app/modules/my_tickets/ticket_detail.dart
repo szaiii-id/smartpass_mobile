@@ -109,10 +109,21 @@ class TicketDetail extends StatelessWidget {
                           children: [
                             AspectRatio(
                               aspectRatio: 2.05,
-                              child: Image.asset(
-                                EventArtwork.coverFor(event.title),
-                                fit: BoxFit.cover,
-                                excludeFromSemantics: true,
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final width =
+                                      (constraints.maxWidth *
+                                              MediaQuery.devicePixelRatioOf(
+                                                context,
+                                              ))
+                                          .ceil();
+                                  return Image.asset(
+                                    EventArtwork.coverFor(event.title),
+                                    cacheWidth: width,
+                                    fit: BoxFit.cover,
+                                    excludeFromSemantics: true,
+                                  );
+                                },
                               ),
                             ),
                             Padding(

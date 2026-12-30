@@ -381,6 +381,8 @@ class _PaymentStage extends GetView<OrderController> {
                   child: Image.file(
                     File(image.path),
                     height: 192,
+                    cacheHeight:
+                        (192 * MediaQuery.devicePixelRatioOf(context)).ceil(),
                     fit: BoxFit.contain,
                     errorBuilder: (_, _, _) =>
                         Text(image.name, style: context.sans(14)),

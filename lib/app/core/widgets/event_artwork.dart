@@ -38,16 +38,21 @@ class EventCover extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(15),
-    child: Image.asset(
-      EventArtwork.coverFor(title),
-      width: size,
-      height: size,
-      fit: BoxFit.cover,
-      excludeFromSemantics: true,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final physical = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(15),
+      child: Image.asset(
+        EventArtwork.coverFor(title),
+        width: size,
+        height: size,
+        // Decode at display resolution instead of the multi-megapixel source.
+        cacheHeight: physical,
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+      ),
+    );
+  }
 }
 
 /// Event identity shared by the checkout, payment and ticket views.

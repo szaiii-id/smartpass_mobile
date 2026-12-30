@@ -66,6 +66,9 @@ class _LoginViewState extends State<LoginView> {
         body: LayoutBuilder(
           builder: (context, bounds) {
             final height = (bounds.maxHeight * .62).clamp(320.0, 590.0);
+            final heroWidth =
+                (bounds.maxWidth * MediaQuery.devicePixelRatioOf(context))
+                    .ceil();
             return SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Stack(
@@ -76,6 +79,7 @@ class _LoginViewState extends State<LoginView> {
                       height: height,
                       child: Image.asset(
                         EventArtwork.login,
+                        cacheWidth: heroWidth,
                         fit: BoxFit.cover,
                         alignment: Alignment.bottomCenter,
                         excludeFromSemantics: true,

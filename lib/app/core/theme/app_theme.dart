@@ -276,9 +276,9 @@ Duration appMotion(BuildContext context, Duration duration) =>
     MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
 
 abstract class AppTheme {
-  static ThemeData get light => _build(AppColors.light, Brightness.light);
+  static final ThemeData light = _build(AppColors.light, Brightness.light);
 
-  static ThemeData get dark => _build(AppColors.dark, Brightness.dark);
+  static final ThemeData dark = _build(AppColors.dark, Brightness.dark);
 
   static ThemeData _build(AppColors colors, Brightness brightness) {
     final scheme =

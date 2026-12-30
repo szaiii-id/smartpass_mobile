@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../core/storage/secure_storage.dart';
 import '../models/user_model.dart';
 import '../providers/api_provider.dart';
@@ -5,7 +7,7 @@ import '../providers/api_provider.dart';
 class AuthRepository {
   AuthRepository({ApiProvider? api, SessionStorage? storage})
     : _api = api ?? HttpApiProvider(),
-      _storage = storage ?? SecureStorage();
+      _storage = storage ?? sharedSecureStorage;
 
   final ApiProvider _api;
   final SessionStorage _storage;
@@ -47,12 +49,30 @@ class AuthRepository {
   }
 
   Future<void> logout() async {
+    String? token;
     try {
-      await _api.logout();
+      token = await _storage.token;
+    } catch (_) {
+      token = null;
+    }
+    // Clear local state first so logout never waits on a slow/unreachable
+    // backend. Server-side token revocation remains best effort in background.
+    await _storage.clear();
+    if (token != null && token.isNotEmpty) {
+      unawaited(_revokeToken(token));
+    }
+  }
+
+  Future<void> _revokeToken(String token) async {
+    try {
+      final api = _api;
+      if (api is TokenLogoutProvider) {
+        await (api as TokenLogoutProvider).logoutWithToken(token);
+      } else {
+        await api.logout();
+      }
     } catch (_) {
       // Best effort: local logout must still succeed when offline.
-    } finally {
-      await _storage.clear();
     }
   }
 

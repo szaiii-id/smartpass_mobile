@@ -18,6 +18,14 @@ class FeaturedEventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final foreground = colors.onInverseSurface;
+    final media = MediaQuery.of(context);
+    // The card spans the list width (horizontal padding 20 each side). Decode
+    // the hero cover just above that physical size instead of the full source.
+    final coverHeight =
+        (((media.size.width - 40).clamp(0, double.infinity)) *
+                media.devicePixelRatio)
+            .ceil()
+            .clamp(1, 1600);
     return Material(
       color: colors.inverseSurface,
       clipBehavior: Clip.antiAlias,
@@ -25,7 +33,10 @@ class FeaturedEventCard extends StatelessWidget {
       child: Ink(
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage(EventArtwork.coverFor(event.title)),
+            image: ResizeImage(
+              AssetImage(EventArtwork.coverFor(event.title)),
+              height: coverHeight,
+            ),
             fit: BoxFit.cover,
           ),
         ),

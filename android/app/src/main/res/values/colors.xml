@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches AppColors.light.canvas so the native launch window does not
+         flash bright white before the Flutter splash paints. -->
+    <color name="launch_background">#F4F5EF</color>
+    <!-- SmartPass brand background for adaptive launcher icons. -->
+    <color name="ic_launcher_background">#006D52</color>
+</resources>

@@ -22,7 +22,7 @@ class DioClient {
 
   late final Dio dio = _buildDio();
 
-  final _storage = SecureStorage();
+  final _storage = sharedSecureStorage;
   bool _handlingUnauthorized = false;
   bool _pinningApplied = false;
 

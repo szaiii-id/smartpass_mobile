@@ -130,7 +130,7 @@ class ServerSettingsController extends GetxController {
     if (Get.isRegistered<AuthController>()) {
       await Get.find<AuthController>().clearLocalSession();
     } else {
-      await SecureStorage().clear();
+      await sharedSecureStorage.clear();
     }
     try {
       await TicketRepository().clearCache();

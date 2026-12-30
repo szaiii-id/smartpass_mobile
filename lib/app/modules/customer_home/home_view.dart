@@ -121,90 +121,101 @@ class HomeView extends GetView<HomeController> {
 
     final hero = controller.events.first;
     final rest = controller.events.skip(1).toList(growable: false);
+    final itemCount = 1 + (rest.isEmpty ? 0 : 1 + rest.length);
 
     return RefreshIndicator(
       key: const ValueKey('list'),
       onRefresh: () => controller.fetch(refresh: true),
       edgeOffset: 4,
-      child: ListView(
+      child: ListView.builder(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        children: [
-          if (controller.isLoading.value)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  minHeight: 3,
-                  color: colors.brand,
-                  backgroundColor: colors.surfaceAlt,
-                ),
-              ),
-            ),
-          if (controller.errorMessage.value != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 16,
-                    color: colors.danger,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      controller.errorMessage.value!,
-                      style: context.sans(12, color: colors.danger),
+        itemCount: itemCount,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (controller.isLoading.value)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        minHeight: 3,
+                        color: colors.brand,
+                        backgroundColor: colors.surfaceAlt,
+                      ),
                     ),
                   ),
-                  TextButton(
-                    onPressed: controller.fetch,
-                    child: const Text('Coba lagi'),
+                if (controller.errorMessage.value != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 16,
+                          color: colors.danger,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            controller.errorMessage.value!,
+                            style: context.sans(12, color: colors.danger),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: controller.fetch,
+                          child: const Text('Coba lagi'),
+                        ),
+                      ],
+                    ),
+                  ),
+                FeaturedEventCard(
+                  event: hero,
+                  onTap: () => controller.openOrder(hero),
+                ),
+                if (rest.isNotEmpty) const SizedBox(height: 20),
+              ],
+            );
+          }
+          if (index == 1) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Acara lainnya',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.display(20),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${rest.length} acara',
+                    style: context.sans(
+                      14,
+                      weight: FontWeight.w700,
+                      color: colors.brand,
+                    ),
                   ),
                 ],
               ),
+            );
+          }
+          final event = rest[index - 2];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: EventCard(
+              event: event,
+              onTap: () => controller.openOrder(event),
             ),
-          FeaturedEventCard(
-            event: hero,
-            onTap: () => controller.openOrder(hero),
-          ),
-          if (rest.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Acara lainnya',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.display(20),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${rest.length} acara',
-                  style: context.sans(
-                    14,
-                    weight: FontWeight.w700,
-                    color: colors.brand,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            for (final event in rest)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: EventCard(
-                  event: event,
-                  onTap: () => controller.openOrder(event),
-                ),
-              ),
-          ],
-        ],
+          );
+        },
       ),
     );
   }

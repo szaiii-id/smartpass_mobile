@@ -63,7 +63,15 @@ class MyTicketsView extends GetView<MyTicketsController> {
               AppBottomNav(
                 activeIndex: 1,
                 onTap: (index) {
-                  if (index == 0) Get.offAllNamed(AppRoutes.customerHome);
+                  if (index == 0) {
+                    // Home is normally right below this route: pop back to
+                    // reuse its state instead of rebuilding and refetching.
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
+                    } else {
+                      Get.offAllNamed(AppRoutes.customerHome);
+                    }
+                  }
                   if (index == 2) controller.logout();
                 },
               ),
@@ -168,11 +176,13 @@ class _TicketList extends GetView<MyTicketsController> {
             );
           }
           if (tickets.isEmpty) {
+            final dpr = MediaQuery.devicePixelRatioOf(context);
             return Column(
               children: [
                 Image.asset(
                   EventArtwork.boat,
                   width: 166,
+                  cacheWidth: (166 * dpr).round(),
                   excludeFromSemantics: true,
                 ),
                 Text(

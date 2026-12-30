@@ -25,7 +25,13 @@ abstract class ApiProvider {
   Future<ValidationResult> validateTicket(String ticketCode);
 }
 
-class HttpApiProvider implements ApiProvider {
+/// Optional capability for revoking a token after local storage has already
+/// been cleared (local-first logout). Test fakes can ignore it.
+abstract interface class TokenLogoutProvider {
+  Future<void> logoutWithToken(String token);
+}
+
+class HttpApiProvider implements ApiProvider, TokenLogoutProvider {
   HttpApiProvider({Dio? dio}) : _dio = dio ?? DioClient.instance.dio;
 
   final Dio _dio;
@@ -52,6 +58,18 @@ class HttpApiProvider implements ApiProvider {
   Future<void> logout() async {
     try {
       await _dio.post('/api/v1/logout');
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
+  @override
+  Future<void> logoutWithToken(String token) async {
+    try {
+      await _dio.post(
+        '/api/v1/logout',
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
     } on DioException catch (error) {
       throw ApiException.fromDio(error);
     }

@@ -9,7 +9,11 @@ import '../auth/auth_controller.dart';
 
 class HomeController extends GetxController {
   HomeController({EventRepository? repository})
-    : repository = repository ?? EventRepository();
+    : repository =
+          repository ??
+          (Get.isRegistered<EventRepository>()
+              ? Get.find<EventRepository>()
+              : EventRepository());
 
   final EventRepository repository;
 
@@ -30,6 +34,14 @@ class HomeController extends GetxController {
       (_) => fetch(),
       time: const Duration(milliseconds: 400),
     );
+    final cached = repository.cachedEvents;
+    if (cached != null && query.value.isEmpty) {
+      events.assignAll(cached);
+    }
+    if (query.value.isEmpty && repository.hasFreshCache) {
+      isLoading.value = false;
+      return;
+    }
     fetch();
   }
 
